@@ -1,7 +1,7 @@
-// nob.d (example 1: basic)
-
-import std.stdio, std.string, std.process, std.file, std.algorithm;
-import std.datetime : abs, SysTime;
+/*
+   imports go here
+   ...
+*/
 
 bool NOB_LOG = false;
 
