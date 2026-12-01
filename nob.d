@@ -8,28 +8,25 @@ int main() {
 
     // compile ----------------------------------------------------------------
 
-    NobCmd compile = new NobCmd(CompilerKind.LDC);
+    NobCmd cmd = new NobCmd(CompilerKind.LDC);
+    cmd.appendDefaultFlags();
 
-    compile.appendDefaultFlags();
-    compile.append("-Jstatic");
-
-    if (!compile.mkDirIfNotExists("bin")) {
+    if (!cmd.mkDirIfNotExists("bin")) {
         stderr.writeln("Error: failed to create build directory");
         return 1;
     }
 
-    compile.appendDest("bin/program");
+    cmd.appendDest("bin/program");
+    cmd.appendSourceDir("src", "*.d");
 
-    compile.appendSourceDir("src", "*.d");
-
-    if (compile.run() != 0)
+    if (cmd.run() != 0)
         return 1;
 
     // run --------------------------------------------------------------------
 
-    NobCmd runBin = new NobCmd();
-    runBin.append("./bin/program");
-    return runBin.run();
+    cmd.reset();
+    cmd.append("./bin/program");
+    return cmd.run();
 }
 
 /*
@@ -118,12 +115,9 @@ final class NobCmd {
 
     this(CompilerKind kind = CompilerKind.None) {
         _compiler = new Compiler(kind);
-        if (kind != CompilerKind.None) {
+        if (kind != CompilerKind.None)
             append(_compiler.name());
-        }
-
         cdIntoCurrentDirectory();
-
     }
 
     void cdIntoCurrentDirectory() {
@@ -132,20 +126,40 @@ final class NobCmd {
 
 public:
 
+    void reset(CompilerKind kind = CompilerKind.None) {
+        _compiler = new Compiler(kind);
+        if (kind != CompilerKind.None)
+            append(_compiler.name());
+        cdIntoCurrentDirectory();
+        _cmdBuf = [];
+    }
+
     /// Appends default compile flags depending on chosen compiler.
     void appendDefaultFlags() {
         append(_compiler.defaultFlags());
     }
 
-    /// returns exit-code
+    /// Returns exit-code
     int run() {
         nobLog(LogLevel.Info, format("running '%s'...", this.asString()));
         auto pid = spawnProcess(_cmdBuf,
             std.stdio.stdin,
-            std.stdio.stdout
+            std.stdio.stdout,
         );
-        _cmdBuf = [];
         return wait(pid);
+    }
+
+    // Overload to redirect stdout/err
+    int run(ref string stdoutBuf, ref string stderrBuf) {
+        nobLog(LogLevel.Info, format("running '%s'...", this.asString()));
+        auto pipe = pipeProcess(_cmdBuf,
+            Redirect.stdout | Redirect.stderr
+        );
+        foreach (line; pipe.stdout.byLine)
+            stdoutBuf ~= line.idup;
+        foreach (line; pipe.stderr.byLine)
+            stderrBuf ~= line.idup;
+        return wait(pipe.pid);
     }
 
     /// Abstracts away input file flag from chosen compiler (if any).
