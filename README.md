@@ -29,49 +29,49 @@ Here's a quote from the original `nob.h` repo (taken 2026-12-01): "The idea is t
 <div id="usage"></div>
   
 ## Usage
+    
+See the [examples](./examples/) for a practical walkthrough.
    
 ### 1. Clone [nob.d](./nob.d) into your projects root folder.
      
-### 2. Write your build script inside its `main()` function
+### 2. Write your build script inside its `main()` function.
        
 ``` d
-...
+/*
+   imports go here
+   ...
+*/
 
 int main() {
-    // rebuild nob binary automatically if changes are detected
     rebuildSelf(CompilerKind.LDC);
 
-    // compile program
+    const string prgName = "my_program";
 
-    NobCmd compile = new NobCmd(CompilerKind.LDC);
+    NobCmd cmd = new NobCmd();
 
-    compile.appendDefaultFlags();
+    cmd.append("ldc2");
+    cmd.append(format("--of=%s", prgName));
+    cmd.append("-w");
+    cmd.append("main.d");
 
-    if (!compile.mkDirIfNotExists("bin")) {
-        stderr.writeln("Error: failed to create build directory");
-        return 1;
-    }
-
-    compile.appendDest("bin/program");
-
-    compile.appendSourceDir("src", "*.d");
-
-    if (compile.run() != 0)
-        return 1;
-
-    // run program
-
-    NobCmd runBin = new NobCmd();
-    runBin.append("./bin/program");
-    return runBin.run();
+    return cmd.run();
 }
 
-...
+/*
+   rest of nob.d goes here
+   ...
+*/
 ```
     
-### 3. Study the source-code if you're ever feeling stuck
+### 3. Bootstrap nob and run it for the first time.
    
-### 4. Success
+``` bash
+ldc2 --of=nob nob.d && rm *.o && ./nob
+```
+   
+### 4. Study the source-code if you're ever feeling stuck.
+   
+### 5. Success!
 
 ---
 <div id="license"></div>
