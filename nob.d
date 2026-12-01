@@ -1,22 +1,49 @@
 import std.stdio, std.string, std.process, std.file, std.algorithm;
 import std.datetime : abs, SysTime;
 
-bool NOB_LOG = false; /// enable/disable nob log messages
+bool NOB_LOG = false; // enable/disable nob log messages
 
 int main() {
+    const string projName = getcwd().split('/')[$ - 1]; // derive from root
+    const string dirBin = "bin";
+
+    // init -------------------------------------------------------------------
+
+    string gitHash, gitTag, pathExe;
+    string stdoutBuf, stderrBuf;
+
     rebuildSelf(CompilerKind.LDC);
+
+    NobCmd cmd = new NobCmd();
+
+    // fetch version details --------------------------------------------------
+
+    cmd.append(["git", "rev-parse", "--short=7", "HEAD"]);
+    if (cmd.run(stdoutBuf, stderrBuf) != 0) {
+        nobLog(LogLevel.Error, "failed to fetch git version details");
+        return 1;
+    }
+    gitHash = stdoutBuf.strip();
+
+    cmd.reset(), cmd.append(["git", "describe", "--tags", "--abbrev=0"]);
+    if (cmd.run(stdoutBuf, stderrBuf) != 0) {
+        nobLog(LogLevel.Error, "failed to fetch git version details");
+        return 1;
+    }
+    gitTag = stdoutBuf.strip();
 
     // compile ----------------------------------------------------------------
 
-    NobCmd cmd = new NobCmd(CompilerKind.LDC);
-    cmd.appendDefaultFlags();
+    cmd.reset(CompilerKind.LDC);
 
-    if (!cmd.mkDirIfNotExists("bin")) {
+    if (!cmd.mkDirIfNotExists(dirBin)) {
         stderr.writeln("Error: failed to create build directory");
         return 1;
     }
 
-    cmd.appendDest("bin/program");
+    pathExe = format("./%s/%s-%s-%s", dirBin, projName, gitTag, gitHash);
+    cmd.appendDest(pathExe);
+    cmd.appendDefaultFlags();
     cmd.appendSourceDir("src", "*.d");
 
     if (cmd.run() != 0)
@@ -25,7 +52,7 @@ int main() {
     // run --------------------------------------------------------------------
 
     cmd.reset();
-    cmd.append("./bin/program");
+    cmd.append(pathExe);
     return cmd.run();
 }
 
@@ -82,7 +109,7 @@ public:
     string outputFileFlag() const {
         switch (_kind) {
         case CompilerKind.DMD:
-            throw new NobCmdException("Not implemented yet");
+            return "--of=";
         case CompilerKind.GDC:
             throw new NobCmdException("Not implemented yet");
         case CompilerKind.LDC:
@@ -127,11 +154,11 @@ final class NobCmd {
 public:
 
     void reset(CompilerKind kind = CompilerKind.None) {
+        _cmdBuf = [];
         _compiler = new Compiler(kind);
         if (kind != CompilerKind.None)
             append(_compiler.name());
         cdIntoCurrentDirectory();
-        _cmdBuf = [];
     }
 
     /// Appends default compile flags depending on chosen compiler.
@@ -140,17 +167,22 @@ public:
     }
 
     /// Returns exit-code
-    int run() {
+    int run(bool printOutput = true) {
         nobLog(LogLevel.Info, format("running '%s'...", this.asString()));
-        auto pid = spawnProcess(_cmdBuf,
-            std.stdio.stdin,
-            std.stdio.stdout,
-        );
+        Pid pid;
+        if (printOutput)
+            pid = spawnProcess(_cmdBuf,
+                std.stdio.stdin,
+                std.stdio.stdout,
+            );
+        else
+            pid = spawnProcess(_cmdBuf,);
         return wait(pid);
     }
 
     // Overload to redirect stdout/err
     int run(ref string stdoutBuf, ref string stderrBuf) {
+        stdoutBuf = "", stderrBuf = "";
         nobLog(LogLevel.Info, format("running '%s'...", this.asString()));
         auto pipe = pipeProcess(_cmdBuf,
             Redirect.stdout | Redirect.stderr
@@ -250,7 +282,8 @@ enum LogLevel {
 void nobLog(LogLevel lvl, string msg) {
     if (!NOB_LOG)
         return;
-    stderr.writefln("nob(%s): %s", lvl, msg);
+    string lvlStr = format("%s", lvl).toLower();
+    stderr.writefln("nob-%s: %s", lvlStr, msg);
 }
 
 /// Enables automatic rebuild of `./nob` binary. It detects if nob.d was

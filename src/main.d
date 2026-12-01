@@ -1,6 +1,6 @@
 import std.stdio;
 
 int main() {
-    writeln("hello world!");
+    writeln("Hello world!");
     return 0;
 }
