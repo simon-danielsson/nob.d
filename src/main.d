@@ -1,7 +1,6 @@
 import std.stdio;
-import env;
 
 int main() {
-    writeln(env.envInfo());
+    writeln("hello world!");
     return 0;
 }
