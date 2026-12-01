@@ -230,7 +230,7 @@ enum LogLevel {
 }
 
 void nobLog(LogLevel lvl, string msg) {
-    if (!NOB_LOG)
+    if (!NOB_LOG && lvl != LogLevel.Error)
         return;
     string lvlStr = format("%s", lvl).toLower();
     stderr.writefln("nob-%s: %s", lvlStr, msg);
