@@ -1,0 +1,3 @@
+/bin
+/static/*_env_*
+*.o
