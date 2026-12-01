@@ -4,56 +4,6 @@ import std.datetime : abs, SysTime;
 bool NOB_LOG = false; // enable/disable nob log messages
 
 int main() {
-    const string projName = getcwd().split('/')[$ - 1]; // derive from root
-    const string dirBin = "bin";
-
-    // init -------------------------------------------------------------------
-
-    string gitHash, gitTag, pathExe;
-    string stdoutBuf, stderrBuf;
-
-    rebuildSelf(CompilerKind.LDC);
-
-    NobCmd cmd = new NobCmd();
-
-    // fetch version details --------------------------------------------------
-
-    cmd.append(["git", "rev-parse", "--short=7", "HEAD"]);
-    if (cmd.run(stdoutBuf, stderrBuf) != 0) {
-        nobLog(LogLevel.Error, "failed to fetch git version details");
-        return 1;
-    }
-    gitHash = stdoutBuf.strip();
-
-    cmd.reset(), cmd.append(["git", "describe", "--tags", "--abbrev=0"]);
-    if (cmd.run(stdoutBuf, stderrBuf) != 0) {
-        nobLog(LogLevel.Error, "failed to fetch git version details");
-        return 1;
-    }
-    gitTag = stdoutBuf.strip();
-
-    // compile ----------------------------------------------------------------
-
-    cmd.reset(CompilerKind.LDC);
-
-    if (!cmd.mkDirIfNotExists(dirBin)) {
-        stderr.writeln("Error: failed to create build directory");
-        return 1;
-    }
-
-    pathExe = format("./%s/%s-%s-%s", dirBin, projName, gitTag, gitHash);
-    cmd.appendDest(pathExe);
-    cmd.appendDefaultFlags();
-    cmd.appendSourceDir("src", "*.d");
-
-    if (cmd.run() != 0)
-        return 1;
-
-    // run --------------------------------------------------------------------
-
-    cmd.reset();
-    cmd.append(pathExe);
-    return cmd.run();
 }
 
 /*
