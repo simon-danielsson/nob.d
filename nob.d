@@ -14,13 +14,10 @@ int main() {
 
    Author: Simon Danielsson <contact@simondanielsson.se>
    Mirror: https://github.com/simon-danielsson/nob.d
-   Written: 2026
-   License: MIT
-
-   A rudimentary version of `nob.h` for the D programming language.
-   Usage should be self-explanatory.
-
-   Original project: https://github.com/tsoding/nob.h
+   License: MIT (full license found at end of file)
+   Description: A rudimentary version of `nob.h` for the D programming language.
+   Last updated: Dec 6, 2026
+   Reference: https://github.com/tsoding/nob.h
 
 */
 
@@ -265,3 +262,27 @@ void rebuildSelf(CompilerKind kind) {
         NOB_LOG = nobLogOld;
     }
 }
+
+/*
+
+Copyright © 2026 Simon Danielsson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files, to deal in the Software
+without restriction, including without limitation the rights to use, copy,
+modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
